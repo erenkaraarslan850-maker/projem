@@ -295,6 +295,72 @@ h2 {
   min-height: 16px;
 }
 
+/* SES VE MÜZİK AYARLARI */
+.audio-settings-box {
+  margin: 0 auto 14px;
+  width: 100%;
+  max-width: 560px;
+  padding: 9px 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(190, 227, 223, 0.24);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.audio-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.small-panel .audio-sliders {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.audio-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--text-main);
+  min-height: 30px;
+}
+
+.audio-row span {
+  min-width: 82px;
+  flex-shrink: 0;
+  text-align: left;
+  color: #cbd5e1;
+}
+
+.audio-row input[type="range"] {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  accent-color: #ff9b04;
+  cursor: pointer;
+  height: 24px;
+  touch-action: pan-x;
+}
+
+.audio-row strong {
+  min-width: 36px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 12px;
+  color: var(--turq);
+}
+
+@media (max-width: 620px) {
+  .audio-sliders {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
 .menu-buttons {
   display: flex;
   flex-direction: column;

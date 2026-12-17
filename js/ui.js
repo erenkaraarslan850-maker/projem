@@ -40,6 +40,7 @@ export class UIManager {
     this.touchControls = document.getElementById('touch-controls');
 
     this._bindButtons();
+    this._bindAudioControls();
     this._bindTouchControls();
   }
 
@@ -144,6 +145,49 @@ export class UIManager {
       this.game.levelData = null;
       this.game.setState(GAME_STATES.MENU);
     });
+  }
+
+  _bindAudioControls() {
+    const syncAudioUI = () => {
+      const { musicVolume, sfxVolume } = sound.getSettings();
+      const musicPct = Math.round(musicVolume * 100);
+      const sfxPct = Math.round(sfxVolume * 100);
+
+      document.querySelectorAll('[data-audio-control="music"]').forEach((el) => {
+        el.value = String(musicPct);
+      });
+      document.querySelectorAll('[data-audio-value="music"]').forEach((el) => {
+        el.textContent = `%${musicPct}`;
+      });
+      document.querySelectorAll('[data-audio-control="sfx"]').forEach((el) => {
+        el.value = String(sfxPct);
+      });
+      document.querySelectorAll('[data-audio-value="sfx"]').forEach((el) => {
+        el.textContent = `%${sfxPct}`;
+      });
+    };
+
+    document.querySelectorAll('[data-audio-control="music"]').forEach((input) => {
+      input.addEventListener('input', (e) => {
+        sound.init();
+        sound.setMusicVolume(Number(e.currentTarget.value) / 100);
+        syncAudioUI();
+      });
+    });
+
+    document.querySelectorAll('[data-audio-control="sfx"]').forEach((input) => {
+      input.addEventListener('input', (e) => {
+        sound.init();
+        sound.setSfxVolume(Number(e.currentTarget.value) / 100);
+        syncAudioUI();
+      });
+      input.addEventListener('change', () => {
+        sound.playTestSfx();
+      });
+    });
+
+    this._syncAudioUI = syncAudioUI;
+    syncAudioUI();
   }
 
   _bindTouchControls() {
@@ -302,6 +346,7 @@ export class UIManager {
       return;
     } else if (state === GAME_STATES.MENU) {
       this.renderDifficultySelector();
+      this._syncAudioUI?.();
       this.screens.menu.classList.remove('hidden');
     } else if (state === GAME_STATES.LEVEL_SELECT) {
       this._updateFreeExploreBtn(game.saveData.freeExplore);
@@ -323,6 +368,7 @@ export class UIManager {
       this.screens.bossIntro.classList.remove('hidden');
     } else if (state === GAME_STATES.PAUSED) {
       this.screens.hud.classList.remove('hidden');
+      this._syncAudioUI?.();
       this.screens.paused.classList.remove('hidden');
     } else if (state === GAME_STATES.GAME_OVER) {
       this.screens.gameOver.classList.remove('hidden');

@@ -277,6 +277,17 @@ export class Game {
       this.mouse.down = false;
       this.clearTouchInput();
     }
+    if (newState === GAME_STATES.PAUSED) {
+      sound.pauseMusic();
+    } else if (newState === GAME_STATES.PLAYING) {
+      sound.resumeMusic();
+    } else if (
+      newState === GAME_STATES.MENU ||
+      newState === GAME_STATES.LEVEL_SELECT ||
+      newState === GAME_STATES.CHAR_SELECT
+    ) {
+      sound.stopAmbience();
+    }
     if (this.ui && this.ui.onStateChange) {
       this.ui.onStateChange(newState, this);
     }
@@ -322,7 +333,7 @@ export class Game {
     this.shakeAmount = 0;
     this.shakeTimer = 0;
 
-    sound.startAmbience(this.levelData.ambientFreq);
+    sound.startLevelMusic(this.levelData.musicSrc, this.levelData.ambientFreq);
     this.setState(GAME_STATES.PLAYING);
   }
 

@@ -21,6 +21,7 @@ export const LEVEL_DEFS = [
     kubeyX: 3730,
     kubeyY: 575,
     ambientFreq: 69.3,
+    musicSrc: 'assets/audio/gulyabani-mezarlik.mp3',
     theme: {
       skyTop: '#07131a',
       skyBottom: '#162d38',
@@ -96,6 +97,7 @@ export const LEVEL_DEFS = [
     kubeyX: 4450,
     kubeyY: 575,
     ambientFreq: 73.42,
+    musicSrc: 'assets/audio/albasti-yurt-koyu.mp3',
     theme: {
       skyTop: '#12080a',
       skyBottom: '#261216',
@@ -177,6 +179,7 @@ export const LEVEL_DEFS = [
     kubeyX: 5210,
     kubeyY: 575,
     ambientFreq: 65.41,
+    musicSrc: 'assets/audio/kamos-donmus-savas-alani.mp3',
     theme: {
       skyTop: '#1f2833',
       skyBottom: '#43505c',
@@ -263,6 +266,7 @@ export const LEVEL_DEFS = [
     kubeyX: 6050,
     kubeyY: 575,
     ambientFreq: 82.41,
+    musicSrc: 'assets/audio/tepegoz-magara-gecidi.mp3',
     theme: {
       skyTop: '#2a1d17',
       skyBottom: '#6f4830',
@@ -357,6 +361,7 @@ export const LEVEL_DEFS = [
     kubeyX: 6900,
     kubeyY: 575,
     ambientFreq: 77.78,
+    musicSrc: 'assets/audio/yelbegen-firtinali-zirveler.mp3',
     theme: {
       skyTop: '#161a14',
       skyBottom: '#3c422c',
@@ -461,6 +466,7 @@ export const LEVEL_DEFS = [
     kubeyX: 7750,
     kubeyY: 575,
     ambientFreq: 61.74,
+    musicSrc: 'assets/audio/yek-lanetli-orman.mp3',
     theme: {
       skyTop: '#16110c',
       skyBottom: '#33281b',
@@ -573,6 +579,7 @@ export const LEVEL_DEFS = [
     kubeyX: 8610,
     kubeyY: 575,
     ambientFreq: 55.0,
+    musicSrc: 'assets/audio/erlik-han-tamag-demir-saray.mp3',
     theme: {
       skyTop: '#0d0204',
       skyBottom: '#33080b',

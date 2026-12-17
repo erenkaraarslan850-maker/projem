@@ -1,6 +1,11 @@
+const AUDIO_SETTINGS_KEY = 'tamagin_golgesi_audio_v1';
+
+function clamp01(v) {
+  return Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0.75));
+}
+
 /**
- * Web Audio API ile tamamen prosedürel ses efektleri ve mistik Bozkır/Tamag ambiyansı.
- * Harici hiçbir ses dosyasına ihtiyaç duymaz.
+ * Web Audio API ile prosedürel ses efektleri ve bölüm müziği / ambiyans yöneticisi.
  */
 class SoundEngine {
   constructor() {
@@ -10,6 +15,84 @@ class SoundEngine {
     this.muted = false;
     this.ambientOscs = [];
     this.ambientTimer = null;
+
+    const saved = this._loadSettings();
+    this.sfxVolume = saved.sfxVolume;
+    this.musicVolume = saved.musicVolume;
+
+    this.bgmAudio = null;
+    this.currentMusicSrc = null;
+    this._musicPausedByGame = false;
+    this._musicPausedByBg = false;
+  }
+
+  _loadSettings() {
+    try {
+      const raw = localStorage.getItem(AUDIO_SETTINGS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          sfxVolume: clamp01(parsed.sfxVolume ?? 0.75),
+          musicVolume: clamp01(parsed.musicVolume ?? 0.65)
+        };
+      }
+    } catch {
+      // yoksay
+    }
+    return { sfxVolume: 0.75, musicVolume: 0.65 };
+  }
+
+  _persistSettings() {
+    try {
+      localStorage.setItem(
+        AUDIO_SETTINGS_KEY,
+        JSON.stringify({ sfxVolume: this.sfxVolume, musicVolume: this.musicVolume })
+      );
+    } catch {
+      // yoksay
+    }
+  }
+
+  getSettings() {
+    return {
+      sfxVolume: this.sfxVolume,
+      musicVolume: this.musicVolume,
+      muted: this.muted
+    };
+  }
+
+  _applyGains() {
+    const sfxTarget = this.muted ? 0 : this.sfxVolume * 0.6;
+    const musicTarget = this.muted ? 0 : this.musicVolume;
+    if (this.ctx) {
+      if (this.masterGain) {
+        this.masterGain.gain.setTargetAtTime(sfxTarget, this.ctx.currentTime, 0.03);
+      }
+      if (this.ambientGain) {
+        this.ambientGain.gain.setTargetAtTime(musicTarget * 0.22, this.ctx.currentTime, 0.03);
+      }
+    }
+    if (this.bgmAudio) {
+      this.bgmAudio.volume = musicTarget;
+    }
+  }
+
+  setSfxVolume(val) {
+    this.sfxVolume = clamp01(val);
+    this._persistSettings();
+    this._applyGains();
+  }
+
+  setMusicVolume(val) {
+    this.musicVolume = clamp01(val);
+    this._persistSettings();
+    this._applyGains();
+  }
+
+  playTestSfx() {
+    this.init();
+    if (!this.ctx || this.muted || this.sfxVolume <= 0) return;
+    this._playTone(523.25, 0.14, 0.14, 'triangle');
   }
 
   init() {
@@ -24,19 +107,17 @@ class SoundEngine {
 
     this.ctx = new AudioCtx();
     this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = this.muted ? 0 : 0.45;
+    this.masterGain.gain.value = this.muted ? 0 : this.sfxVolume * 0.6;
     this.masterGain.connect(this.ctx.destination);
 
     this.ambientGain = this.ctx.createGain();
-    this.ambientGain.gain.value = 0.14;
-    this.ambientGain.connect(this.masterGain);
+    this.ambientGain.gain.value = this.muted ? 0 : this.musicVolume * 0.22;
+    this.ambientGain.connect(this.ctx.destination);
   }
 
   toggleMute() {
     this.muted = !this.muted;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.45, this.ctx.currentTime, 0.04);
-    }
+    this._applyGains();
     return this.muted;
   }
 
@@ -44,11 +125,74 @@ class SoundEngine {
     if (this.ctx && this.ctx.state === 'running') {
       this.ctx.suspend().catch(() => {});
     }
+    if (this.bgmAudio && !this.bgmAudio.paused) {
+      this._musicPausedByBg = true;
+      this.bgmAudio.pause();
+    }
   }
 
   resume() {
     if (this.ctx && this.ctx.state === 'suspended' && !this.muted) {
       this.ctx.resume().catch(() => {});
+    }
+    if (this.bgmAudio && this._musicPausedByBg && !this._musicPausedByGame) {
+      this._musicPausedByBg = false;
+      this.bgmAudio.play().catch(() => {});
+    }
+  }
+
+  startLevelMusic(musicSrc, fallbackFreq = 73.42) {
+    this.init();
+    this.stopAmbience();
+    this._musicPausedByGame = false;
+    this._musicPausedByBg = false;
+
+    if (musicSrc && typeof Audio !== 'undefined') {
+      if (!this.bgmAudio) {
+        this.bgmAudio = new Audio();
+        this.bgmAudio.loop = true;
+        this.bgmAudio.preload = 'auto';
+      }
+      if (this.currentMusicSrc !== musicSrc) {
+        this.currentMusicSrc = musicSrc;
+        this.bgmAudio.src = musicSrc;
+      }
+      this.bgmAudio.currentTime = 0;
+      this.bgmAudio.volume = this.muted ? 0 : this.musicVolume;
+      this.bgmAudio.play().catch(() => {});
+      return;
+    }
+
+    this.startAmbience(fallbackFreq);
+  }
+
+  pauseMusic() {
+    if (this.bgmAudio && !this.bgmAudio.paused) {
+      this._musicPausedByGame = true;
+      this.bgmAudio.pause();
+    }
+  }
+
+  resumeMusic() {
+    if (this.bgmAudio && this._musicPausedByGame) {
+      this._musicPausedByGame = false;
+      if (!this._musicPausedByBg) {
+        this.bgmAudio.volume = this.muted ? 0 : this.musicVolume;
+        this.bgmAudio.play().catch(() => {});
+      }
+    }
+  }
+
+  stopMusic() {
+    this._musicPausedByGame = false;
+    this._musicPausedByBg = false;
+    if (this.bgmAudio) {
+      this.bgmAudio.pause();
+      try {
+        this.bgmAudio.currentTime = 0;
+      } catch {
+        // yoksay
+      }
     }
   }
 
@@ -90,6 +234,7 @@ class SoundEngine {
   }
 
   stopAmbience() {
+    this.stopMusic();
     if (this.ambientTimer) {
       clearInterval(this.ambientTimer);
       this.ambientTimer = null;
