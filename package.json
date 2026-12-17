@@ -1,0 +1,9 @@
+{
+  "name": "tamagin-golgesi",
+  "version": "1.0.0",
+  "description": "Tamag'ın Gölgesi - 2D Türk Mitolojisi Aksiyon-Platform Oyunu",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

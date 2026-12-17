@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Tamag'ın Gölgesi — Türk mitolojisinden ilham alan, Kızagan, Mergen ve Od Ana ile 7 karanlık diyarı aşacağınız tarayıcı tabanlı 2D aksiyon-platform oyunu." />
+  <meta name="theme-color" content="#05070c" />
+  <title>Tamag'ın Gölgesi — Türk Mitolojisi 2D Aksiyon-Platform</title>
+  <link rel="icon" type="image/png" href="assets/items/soul-essence.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- OYUN İÇİ HUD -->
+    <div id="hud" class="overlay-layer hidden">
+      <div class="hud-top">
+        <div class="hud-player-box">
+          <div class="hud-avatar-wrap">
+            <img id="hud-char-img" class="hud-char-img" src="assets/characters/kizagan.png" alt="Karakter" width="44" height="44" loading="lazy" decoding="async" />
+            <div id="hud-char-tamga" class="hud-tamga">𐰴</div>
+          </div>
+          <div class="hud-bars">
+            <div class="hud-char-line">
+              <span id="hud-char-name">KIZAGAN</span>
+              <span id="hud-hp-text">120 / 120</span>
+            </div>
+            <div class="bar-track hp-track">
+              <div id="hud-hp-fill" class="bar-fill"></div>
+            </div>
+            <div class="bar-track cd-track">
+              <div id="hud-cd-fill" class="cd-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-level-box">
+          <div id="hud-level-name">1. Bölüm: Lanetli Obruk</div>
+          <div class="hud-sub-row">
+            <span id="hud-stage-badge" class="stage-badge">Aşama 1: Geçit ve Minyonlar</span>
+            <span id="hud-diff-badge" class="hud-diff-badge">Normal</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <div id="hud-essence-box" class="hud-essence-box" title="Toplanan Ruh Özü (Kübey Ana öz başına +10 Can verir)">
+            <img src="assets/items/soul-essence.png" alt="Öz" class="hud-essence-icon" width="20" height="20" loading="lazy" decoding="async" />
+            <span>Öz:</span>
+            <strong id="hud-essence-count">0</strong>
+          </div>
+          <button id="btn-mute" class="icon-btn" title="Sesi Aç / Kapat">🔊 Ses Açık</button>
+          <button id="btn-pause" class="icon-btn" title="Duraklat (ESC)">⏸ Duraklat</button>
+        </div>
+      </div>
+
+      <!-- BOSS CAN BARI -->
+      <div id="hud-boss-box" class="hud-boss-box hidden">
+        <div class="boss-header">
+          <span class="tamga-mini">𐱃</span>
+          <span id="hud-boss-name">GULYABANİ</span>
+          <span id="hud-boss-hp-text">480 / 480</span>
+        </div>
+        <div class="bar-track boss-track">
+          <div id="hud-boss-fill" class="boss-fill"></div>
+        </div>
+        <div id="hud-boss-tip" class="boss-tip"></div>
+      </div>
+
+      <div class="hud-controls-hint">
+        Hareket: <strong>A / D</strong> veya <strong>◀ / ▶</strong> &nbsp;|&nbsp;
+        Eğilme: <strong>S / ▼ / C</strong> &nbsp;|&nbsp;
+        Zıplama / Süzülme: <strong>W / Boşluk</strong> &nbsp;|&nbsp;
+        Saldırı: <strong>J / Z / F</strong> veya <strong>Sol Tık</strong>
+      </div>
+    </div>
+
+    <!-- MOBİL / TABLET DOKUNMATİK KONTROLLER -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Dokunmatik Kontroller">
+      <div class="touch-left">
+        <div class="touch-move-pad" role="group" aria-label="Yön Tuşları">
+          <button type="button" class="touch-btn touch-dir" data-action="left" aria-label="Sola Git">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>SOL</span>
+          </button>
+          <button type="button" class="touch-btn touch-dir" data-action="right" aria-label="Sağa Git">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>SAĞ</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="touch-right">
+        <button type="button" class="touch-btn touch-crouch" data-action="down" aria-label="Eğil">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 7 6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>EĞİL</span>
+        </button>
+        <button type="button" class="touch-btn touch-attack" data-action="attack" aria-label="Saldır">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5l5 5-9.5 9.5H5v-5l9.5-9.5zM4 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>SALDIR</span>
+        </button>
+        <button type="button" class="touch-btn touch-jump" data-action="jump" aria-label="Zıpla veya Süzül">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>ZIPLA</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- GİRİŞ SİNEMASI (GÖK'ÜN ESARETİ) -->
+    <section id="screen-intro" class="intro-overlay">
+      <div id="intro-stage">
+        <div id="intro-tint"></div>
+        <canvas id="intro-fx"></canvas>
+        <div id="intro-vig"></div>
+        <div class="intro-bar t"></div>
+        <div class="intro-bar b"></div>
+        <div id="intro-card"><h2></h2><p></p></div>
+        <div id="intro-sub" aria-live="polite"></div>
+        <div id="intro-flash"></div>
+        <div id="intro-top">
+          <button id="intro-mute" type="button" aria-label="Sesi aç/kapat">🔊 Ses: Açık</button>
+          <button id="intro-skip" type="button">Geç ⏭</button>
+        </div>
+        <div class="intro-panel hide" id="intro-end">
+          <h1>Görev Başlıyor</h1>
+          <p>Mergen Han, Kızagan Tengri Han ve Od Ana: Gök’ün kaderi sizin ellerinizde.</p>
+          <div class="intro-row">
+            <button id="intro-enter" type="button" class="intro-btn-primary">⚔ Oyuna Geç</button>
+            <button id="intro-again" type="button">↻ Tekrar İzle</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANA MENÜ -->
+    <section id="screen-menu" class="modal-screen hidden">
+      <div class="panel hero-panel">
+        <div class="tamga-ornament">𐱃 𐰀 𐰢 𐰀 𐰍</div>
+        <h1>TAMAG'IN GÖLGESİ</h1>
+        <p class="tagline">Türk Mitolojisinden İlham Alan 7 Bölümlük Karanlık Aksiyon-Platform</p>
+        <p class="lore-intro">
+          Yeraltının derinliklerinden yükselen Tamag karanlığı gökleri ve bozkırı sardı.
+          Üç kadim koruyucu — <strong>Kızagan</strong>, <strong>Mergen</strong> ve <strong>Od Ana</strong> —
+          Erlik Han'ın Demir Sarayı'na uzanan 7 diyarı aşmak için çağrıldı.
+        </p>
+
+        <div class="difficulty-box">
+          <div class="difficulty-label">ZORLUK SEVİYESİ</div>
+          <div id="difficulty-selector" class="difficulty-selector"></div>
+          <div id="difficulty-desc" class="difficulty-desc"></div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-start-story" class="btn primary">⚔ Yolculuğa Başla</button>
+          <button id="btn-open-levels" class="btn secondary">🗺 7 Diyarı Görüntüle</button>
+          <button id="btn-replay-intro" class="btn small">🎬 Giriş Sinemasını İzle</button>
+        </div>
+
+        <div class="controls-legend">
+          <div><span>Hareket</span><strong>A / D veya Oklar</strong></div>
+          <div><span>Eğilme</span><strong>S / ▼ / C</strong></div>
+          <div><span>Zıpla / Süzül / Çift Zıpla</span><strong>W / Boşluk</strong></div>
+          <div><span>Saldırı &amp; Nişan</span><strong>J / Z / F veya Fare Tık</strong></div>
+          <div><span>Duraklat</span><strong>ESC / P</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 BÖLÜM SEÇİM EKRANI -->
+    <section id="screen-levels" class="modal-screen hidden">
+      <div class="panel wide-panel">
+        <div class="panel-head">
+          <div>
+            <span class="tamga-ornament small">𐰖 𐰆 𐰞</span>
+            <h2>TAMAG'A UZANAN 7 DİYAR</h2>
+          </div>
+          <div class="head-actions">
+            <button id="btn-toggle-free" class="btn small secondary">🔒 Serbest Keşif: KAPALI</button>
+            <button id="btn-back-menu-from-levels" class="btn small">← Ana Menü</button>
+          </div>
+        </div>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- KARAKTER SEÇİM EKRANI (HER BÖLÜM BAŞINDA) -->
+    <section id="screen-char-select" class="modal-screen hidden">
+      <div class="panel wide-panel">
+        <div class="cs-level-banner">
+          <div id="cs-level-tamga" class="cs-tamga">𐰆</div>
+          <div class="cs-level-info">
+            <h2 id="cs-level-name">1. Bölüm</h2>
+            <p id="cs-level-desc">Bölüm açıklaması</p>
+            <div class="cs-boss-pill">Bölüm Bossu: <strong id="cs-boss-name">Gulyabani</strong></div>
+          </div>
+        </div>
+
+        <h3 class="section-label">Bu Bölüm İçin Koruyucunu Seç</h3>
+        <div id="char-cards" class="char-cards"></div>
+
+        <div class="panel-footer">
+          <button id="btn-back-from-char" class="btn secondary">← Bölümler</button>
+          <button id="btn-launch-level" class="btn primary">⚡ Bölüme Gir</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOSS GİRİŞ SAHNESİ -->
+    <div id="overlay-boss-intro" class="modal-screen translucent hidden">
+      <div class="boss-intro-banner">
+        <div class="tamga-ornament">𐱃 𐰼 𐰞 𐰃 𐰚</div>
+        <div class="boss-intro-label">BÖLÜM SONU BOSSU</div>
+        <h2 id="boss-intro-title">GULYABANİ</h2>
+        <div id="boss-intro-sub" class="boss-intro-sub">Obruğun Kadim Devi</div>
+        <p id="boss-intro-quote" class="boss-intro-quote">“...”</p>
+        <button id="btn-skip-boss-intro" class="btn small primary">Savaşa Başla</button>
+      </div>
+    </div>
+
+    <!-- DURAKLATMA -->
+    <div id="overlay-paused" class="modal-screen translucent hidden">
+      <div class="panel small-panel">
+        <h2>OYUN DURAKLATILDI</h2>
+        <div class="difficulty-box">
+          <div class="difficulty-label">ZORLUK SEVİYESİ</div>
+          <div id="difficulty-selector" class="difficulty-selector"></div>
+          <div id="difficulty-desc" class="difficulty-desc"></div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn primary">▶ Devam Et</button>
+          <button id="btn-restart-paused" class="btn secondary">↻ Karakter Değiştir / Yeniden Başla</button>
+          <button id="btn-quit-menu" class="btn">🏠 Ana Menüye Dön</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- YENİLGİ -->
+    <div id="overlay-gameover" class="modal-screen translucent hidden">
+      <div class="panel small-panel danger">
+        <div class="tamga-ornament">𐰽 𐰆 𐰭</div>
+        <h2>GÖLGEYE YENİLDİN</h2>
+        <p>Tamag'ın karanlığı bu kez ağır bastı. Tekrar ayağa kalk ve kadim ışığı yak.</p>
+        <div class="difficulty-box">
+          <div class="difficulty-label">ZORLUK SEVİYESİ</div>
+          <div id="difficulty-selector" class="difficulty-selector"></div>
+          <div id="difficulty-desc" class="difficulty-desc"></div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-retry-same" class="btn primary">↻ Aynı Karakterle Tekrar Dene</button>
+          <button id="btn-retry-char" class="btn secondary">⚔ Farklı Karakter Seç</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BÖLÜM TAMAMLANDI -->
+    <div id="overlay-levelclear" class="modal-screen translucent hidden">
+      <div class="panel small-panel victory">
+        <div class="tamga-ornament">𐰴 𐰆 𐱃</div>
+        <h2>DİYAR ARINDIRILDI!</h2>
+        <p id="levelclear-desc">Bölüm bossu alt edildi!</p>
+        <div class="difficulty-box">
+          <div class="difficulty-label">ZORLUK SEVİYESİ</div>
+          <div id="difficulty-selector" class="difficulty-selector"></div>
+          <div id="difficulty-desc" class="difficulty-desc"></div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="btn primary">➡ Sonraki Bölüme Geç</button>
+          <button id="btn-clear-menu" class="btn secondary">🏠 Ana Menü</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FİNAL ZAFERİ -->
+    <div id="overlay-victory" class="modal-screen translucent hidden">
+      <div class="panel small-panel victory">
+        <div class="tamga-ornament">𐱅 𐰭 𐰼 𐰃</div>
+        <h2>TAMAG'IN GÖLGESİ DAĞILDI!</h2>
+        <p>
+          Erlik Han Demir Saray'da yenilgiye uğratıldı! Göklerin ışığı yeniden bozkırın ve yeraltının üzerine doğdu.
+          7 diyarın tamamını fethettin!
+        </p>
+        <div class="difficulty-box">
+          <div class="difficulty-label">ZORLUK SEVİYESİ</div>
+          <div id="difficulty-selector" class="difficulty-selector"></div>
+          <div id="difficulty-desc" class="difficulty-desc"></div>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-victory-menu" class="btn primary">🏠 Ana Menüye Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
